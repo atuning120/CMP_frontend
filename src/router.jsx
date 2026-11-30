@@ -47,10 +47,9 @@ export const router = createBrowserRouter([
                 hydrateFallbackElement: <SkeletonMapa />,
               },
               {
-                // Gestión de la flota y sus GPS, historial, alertas y dashboards: jefes de turno y administradores
+                // Gestión de la flota y sus GPS, historial y alertas: jefes de turno y administradores
                 element: <RequireAuth roles={['JEFE_TURNO', 'ADMIN']} />,
                 children: [
-                  { path: 'dashboards', element: <Dashboards /> },
                   { path: 'flota', element: <Flota /> },
                   { path: 'flota/gps', element: <FlotaGps /> },
                   { path: 'historial', element: <Historial /> },
@@ -58,8 +57,10 @@ export const router = createBrowserRouter([
                 ],
               },
               {
+                // Dashboards (el estado de pago trae montos sensibles del contratista) y administración: solo ADMIN
                 element: <RequireAuth roles={['ADMIN']} />,
                 children: [
+                  { path: 'dashboards', element: <Dashboards /> },
                   { path: 'admin', element: <Admin /> },
                   { path: 'admin/app-movil', element: <AdminVersionesApp /> },
                 ],

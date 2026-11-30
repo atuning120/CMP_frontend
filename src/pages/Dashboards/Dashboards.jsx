@@ -21,13 +21,13 @@ const VISTAS_POR_MES = {
   'estado-pago': {
     titulo: (mes) => `Estado de pago de ${mes}`,
     vacioConCarga: 'Sube el Excel mensual del contratista para ver sus indicadores.',
-    vacioSinCarga: 'Cuando un jefe de turno o administrador suba el Excel del mes, sus indicadores aparecerán aquí.',
+    vacioSinCarga: 'Cuando un administrador suba el Excel del mes, sus indicadores aparecerán aquí.',
   },
   comparacion: {
     titulo: (mes) => `Comparación del estado de pago de ${mes} con la app`,
     vacioConCarga: 'Sube el Excel mensual del contratista para compararlo con las horas registradas en la app.',
     vacioSinCarga:
-      'Cuando un jefe de turno o administrador suba el Excel del mes, podrás compararlo aquí con las horas registradas en la app.',
+      'Cuando un administrador suba el Excel del mes, podrás compararlo aquí con las horas registradas en la app.',
   },
 }
 

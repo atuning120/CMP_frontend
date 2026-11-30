@@ -148,24 +148,6 @@ const PASOS_MAPA = [
   },
 ]
 
-const DASHBOARDS = seccion('Dashboards', '/dashboards', [
-  {
-    objetivo: 'nav-dashboards',
-    lado: 'abajo',
-    icono: BarChart3,
-    titulo: 'Indicadores del turno y del mes',
-    texto: 'En Dashboards ves la operación de la planta en gráficos, armados con lo que registran los operadores en la app.',
-  },
-  {
-    objetivo: 'dashboards-vistas',
-    lado: 'abajo',
-    icono: FileSpreadsheet,
-    titulo: 'Operación, estado de pago y comparación',
-    texto:
-      'Operación resume lo registrado en la app. Estado de pago muestra los indicadores del Excel mensual del contratista, que subes desde esa misma vista. Comparación cruza las horas de ese Excel con las registradas en la app.',
-  },
-])
-
 const FLOTA = seccion('Flota', '/flota', [
   {
     objetivo: 'nav-flota',
@@ -261,7 +243,7 @@ const JEFE_TURNO = {
   perfil: 'Jefe de turno',
   titulo: 'Te damos la bienvenida a GeoPlanta',
   resumen:
-    'Supervisa en tiempo real la operación de la planta Mina Los Colorados: la flota y las geocercas en el mapa, las alertas de turno, el historial y los indicadores del mes.',
+    'Supervisa en tiempo real la operación de la planta Mina Los Colorados: la flota y las geocercas en el mapa, las alertas de turno y el historial.',
   aprenderas: [
     { icono: MapPin, texto: 'Seguir la flota en vivo y editar las geocercas del mapa' },
     { icono: Truck, texto: 'Gestionar máquinas: incorporar, editar y reemplazar' },
@@ -270,7 +252,6 @@ const JEFE_TURNO = {
   duracion: '3 minutos',
   pasos: [
     ...seccion('Mapa', '/mapa', PASOS_MAPA_GESTION),
-    ...DASHBOARDS,
     ...FLOTA,
     ...HISTORIAL,
     ...ALERTAS,
@@ -278,7 +259,26 @@ const JEFE_TURNO = {
   ],
 }
 
-// Administrador: lo mismo que el jefe de turno, más la gestión de usuarios
+// Solo el administrador: el estado de pago trae montos sensibles del contratista
+const DASHBOARDS = seccion('Dashboards', '/dashboards', [
+  {
+    objetivo: 'nav-dashboards',
+    lado: 'abajo',
+    icono: BarChart3,
+    titulo: 'Indicadores del turno y del mes',
+    texto: 'En Dashboards ves la operación de la planta en gráficos, armados con lo que registran los operadores en la app.',
+  },
+  {
+    objetivo: 'dashboards-vistas',
+    lado: 'abajo',
+    icono: FileSpreadsheet,
+    titulo: 'Operación, estado de pago y comparación',
+    texto:
+      'Operación resume lo registrado en la app. Estado de pago muestra los indicadores del Excel mensual del contratista, que subes desde esa misma vista. Comparación cruza las horas de ese Excel con las registradas en la app.',
+  },
+])
+
+// Administrador: lo mismo que el jefe de turno, más los dashboards y la gestión de usuarios
 const ADMIN = {
   id: 'web.admin.v1',
   ruta: '/mapa',

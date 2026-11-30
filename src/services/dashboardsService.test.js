@@ -11,11 +11,11 @@ import {
 
 afterEach(() => vi.unstubAllGlobals())
 
-// Solo jefe de turno y administrador ven los dashboards y cargan el Excel
+// Solo el administrador ve los dashboards y carga el Excel (datos sensibles del estado de pago)
 describe('permisos de dashboards por rol', () => {
   it.each([
     ['VISOR', false, false],
-    ['JEFE_TURNO', true, true],
+    ['JEFE_TURNO', false, false],
     ['ADMIN', true, true],
     ['OPERADOR', false, false],
   ])('%s ve: %s, carga: %s', (rol, ve, carga) => {
