@@ -63,8 +63,8 @@ Además:
 | Rol | Acceso |
 |---|---|
 | `VISOR` | Mapa en vivo (solo lectura). |
-| `JEFE_TURNO` | Todo lo anterior, más flota y sus GPS, geocercas, historial, alertas y dashboards. |
-| `ADMIN` | Todo lo anterior, más administración de usuarios y versiones de la app móvil. |
+| `JEFE_TURNO` | Todo lo anterior, más flota y sus GPS, geocercas, historial y alertas. |
+| `ADMIN` | Todo lo anterior, más dashboards (el estado de pago trae montos sensibles del contratista), administración de usuarios y versiones de la app móvil. |
 
 Las rutas se protegen en el cliente con `RequireAuth`, pero la autorización real la valida siempre el Backend.
 

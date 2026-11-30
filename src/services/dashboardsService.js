@@ -1,9 +1,10 @@
 import { apiJson } from './api.js'
 
-// Dashboards de Metabase embebidos (GET /dashboards/:tipo): solo jefes de turno y administradores los ven y cargan el Excel
-// del estado de pago (EP) del contratista; el VISOR no tiene acceso. Mismos roles que exige el Backend
-export const ROLES_DASHBOARDS = ['ADMIN', 'JEFE_TURNO']
-export const ROLES_CARGA_EP = ['ADMIN', 'JEFE_TURNO']
+// Dashboards de Metabase embebidos (GET /dashboards/:tipo): solo el administrador los ve y carga el Excel del estado de
+// pago (EP) del contratista, porque trae montos sensibles; el jefe de turno y el visor no tienen acceso. Mismo rol que exige
+// el Backend
+export const ROLES_DASHBOARDS = ['ADMIN']
+export const ROLES_CARGA_EP = ['ADMIN']
 
 export const puedeVerDashboards = (sesion) => ROLES_DASHBOARDS.includes(sesion?.rol)
 export const puedeCargarEstadoPago = (sesion) => ROLES_CARGA_EP.includes(sesion?.rol)
