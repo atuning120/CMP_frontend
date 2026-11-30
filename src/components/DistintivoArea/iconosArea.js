@@ -1,7 +1,7 @@
 import { createElement } from 'react'
 import { Building2, Droplets, Factory, Fuel, Layers, Mountain, Pickaxe, ShieldCheck, Truck, Warehouse, Wrench, Zap } from 'lucide-react'
 
-// Catálogo de íconos que un ADMIN puede asignar a un área. El Backend guarda solo la clave,
+// Catálogo de íconos que se puede asignar a un área. El Backend guarda solo la clave,
 // así que una clave desconocida (o vacía) se muestra con el ícono genérico
 export const ICONOS_AREA = [
   { clave: 'capas', nombre: 'Genérica', Icono: Layers },

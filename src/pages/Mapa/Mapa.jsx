@@ -12,8 +12,8 @@ import TextoFormateado from '../../components/TextoFormateado/TextoFormateado.js
 import TrayectoMapa from '../../components/TrayectoMapa/TrayectoMapa.jsx'
 import { CLAVES, errorSinDatos, useFlota, useGeocercas, useMaquinasConAlerta } from '../../hooks/consultas.js'
 import { puedeVerAlertas, suscribirEstadosOperacionales } from '../../services/flotaService.js'
-import { reordenarAreas } from '../../services/geocercasService.js'
-import { esAdmin, useSesion } from '../../services/session.js'
+import { editaGeocercas, reordenarAreas } from '../../services/geocercasService.js'
+import { useSesion } from '../../services/session.js'
 import { haceCuanto as haceCuantoTiempo } from '../../services/gpsService.js'
 import {
   obtenerRecorridoMaquina,
@@ -69,7 +69,7 @@ const haceCuanto = (fechaHora, ahora) => {
 
 function Mapa() {
   const sesion = useSesion()
-  const admin = esAdmin(sesion)
+  const editor = editaGeocercas(sesion)
   const mapaRef = useRef(null)
   const seccionMapaRef = useRef(null)
   const paginaRef = useRef(null)
@@ -428,8 +428,8 @@ function Mapa() {
         <span className={styles.chipPunto} />
         Planta Mina Los Colorados (MLC)
       </span>
-      {/* Qué muestra la columna izquierda: la flota o, para un administrador, la edición de geocercas */}
-      {admin && (
+      {/* Qué muestra la columna izquierda: la flota o, para un jefe de turno o administrador, la edición de geocercas */}
+      {editor && (
         <span className={styles.modos} role="radiogroup" aria-label="Contenido del panel lateral" data-recorrido="mapa-modos">
           <button
             type="button"
@@ -501,7 +501,7 @@ function Mapa() {
                 </span>
                 <span className={styles.railTexto}>Flota</span>
               </button>
-              {admin && (
+              {editor && (
                 <button
                   type="button"
                   className={`${styles.railBoton} ${modo === 'geocercas' ? styles.railActivo : ''}`}

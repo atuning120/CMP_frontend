@@ -95,7 +95,7 @@ const puntosEnDibujo = (draw) => {
 /**
  * Mapa satelital de la planta con áreas (borde discontinuo), zonas de trabajo (borde continuo),
  * máquinas y, si se pide, el trayecto de una (GeoJSON de geojsonRecorrido). Expone por `ref` el
- * control del dibujo (Terra Draw) para el modo administrador. soloLectura (trayecto de un turno pasado): las geocercas
+ * control del dibujo (Terra Draw) para el modo de edición de geocercas. soloLectura (trayecto de un turno pasado): las geocercas
  * no se seleccionan, moverlo no cambia el encuadre con que vuelve /mapa, la línea lleva flechas con el sentido y cualquier
  * punto de ella muestra su hora.
  */
