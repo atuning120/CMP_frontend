@@ -241,6 +241,19 @@ const ALERTAS = seccion('Alertas', '/alertas', [
   },
 ])
 
+// Mapa del jefe de turno y del administrador: además de seguir la flota, editan las geocercas
+const PASOS_MAPA_GESTION = [
+  ...PASOS_MAPA,
+  {
+    objetivo: 'mapa-modos',
+    lado: 'abajo',
+    icono: Layers,
+    titulo: 'Edita las geocercas',
+    texto:
+      'Cambia el panel a Geocercas para dibujar sobre el satélite las áreas y zonas de trabajo de la planta, editarlas y ordenarlas. Vuelve a Flota para seguir los equipos.',
+  },
+]
+
 // Jefe de turno: recorre las secciones en el orden del menú
 const JEFE_TURNO = {
   id: 'web.jefe-turno.v1',
@@ -248,15 +261,15 @@ const JEFE_TURNO = {
   perfil: 'Jefe de turno',
   titulo: 'Te damos la bienvenida a GeoPlanta',
   resumen:
-    'Supervisa en tiempo real la operación de la planta Mina Los Colorados: la flota en el mapa, las alertas de turno, el historial y los indicadores del mes.',
+    'Supervisa en tiempo real la operación de la planta Mina Los Colorados: la flota y las geocercas en el mapa, las alertas de turno, el historial y los indicadores del mes.',
   aprenderas: [
-    { icono: MapPin, texto: 'Seguir la flota en vivo y detectar alertas en el mapa' },
+    { icono: MapPin, texto: 'Seguir la flota en vivo y editar las geocercas del mapa' },
     { icono: Truck, texto: 'Gestionar máquinas: incorporar, editar y reemplazar' },
     { icono: ShieldAlert, texto: 'Atender alertas y revisar el historial de turnos' },
   ],
   duracion: '3 minutos',
   pasos: [
-    ...seccion('Mapa', '/mapa', PASOS_MAPA),
+    ...seccion('Mapa', '/mapa', PASOS_MAPA_GESTION),
     ...DASHBOARDS,
     ...FLOTA,
     ...HISTORIAL,
@@ -265,7 +278,7 @@ const JEFE_TURNO = {
   ],
 }
 
-// Administrador: lo mismo que el jefe de turno, más la edición de geocercas en el mapa y la gestión de usuarios
+// Administrador: lo mismo que el jefe de turno, más la gestión de usuarios
 const ADMIN = {
   id: 'web.admin.v1',
   ruta: '/mapa',
@@ -280,17 +293,7 @@ const ADMIN = {
   ],
   duracion: '4 minutos',
   pasos: [
-    ...seccion('Mapa', '/mapa', [
-      ...PASOS_MAPA,
-      {
-        objetivo: 'mapa-modos',
-        lado: 'abajo',
-        icono: Layers,
-        titulo: 'Edita las geocercas',
-        texto:
-          'Cambia el panel a Geocercas para dibujar sobre el satélite las áreas y zonas de trabajo de la planta, editarlas y ordenarlas. Vuelve a Flota para seguir los equipos.',
-      },
-    ]),
+    ...seccion('Mapa', '/mapa', PASOS_MAPA_GESTION),
     ...DASHBOARDS,
     ...FLOTA,
     ...HISTORIAL,

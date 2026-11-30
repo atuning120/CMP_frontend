@@ -96,7 +96,7 @@ const normalizar = (texto) =>
 const FILAS_SKELETON = [1, 2, 3, 4, 5, 6]
 
 /**
- * Edición de geocercas (solo ADMIN). Las geometrías se dibujan en el mapa con Terra Draw a través de
+ * Edición de geocercas (JEFE_TURNO y ADMIN). Las geometrías se dibujan en el mapa con Terra Draw a través de
  * `mapa` (ref de MapaPlanta); el Backend valida que el polígono sea válido y que cada zona quede dentro
  * de su área. La geocerca seleccionada y la acción en curso se muestran en una tarjeta flotante sobre el
  * mapa (`destino`, nodo que provee la página), para que la lista conserve todo el alto del panel.

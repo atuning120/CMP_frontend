@@ -19,8 +19,8 @@ const generarPassword = (largo = 12) => {
 // Qué permite cada rol: así el administrador sabe qué acceso necesita
 const DESCRIPCION_ROL = {
   VISOR: 'Solo ve el mapa y la flota en el panel web.',
-  JEFE_TURNO: 'Gestiona la flota, el historial y las alertas. También usa la app móvil (con contraseña).',
-  ADMIN: 'Todo lo del jefe de turno, más geocercas y usuarios.',
+  JEFE_TURNO: 'Gestiona la flota y sus GPS, las geocercas, el historial y las alertas. También usa la app móvil (con contraseña).',
+  ADMIN: 'Todo lo del jefe de turno, más los usuarios y las versiones de la app móvil.',
   OPERADOR: 'Usa la app móvil para registrar sus turnos (entra con su RUT o correo y contraseña). En el panel web entra con su correo y ve lo mismo que un visor.',
 }
 

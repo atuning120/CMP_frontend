@@ -21,7 +21,7 @@ import { ICONOS_AREA } from '../DistintivoArea/iconosArea.js'
 import TextoFormateado from '../TextoFormateado/TextoFormateado.jsx'
 import styles from './GeocercaDetalle.module.css'
 
-// El editor visual (TipTap) solo lo usa ADMIN al editar: se descarga recién cuando hace falta
+// El editor visual (TipTap) solo se usa al editar (JEFE_TURNO o ADMIN): se descarga recién cuando hace falta
 const EditorDescripcion = lazy(() => import('../EditorDescripcion/EditorDescripcion.jsx'))
 
 const MINIMO_PUNTOS = 3
