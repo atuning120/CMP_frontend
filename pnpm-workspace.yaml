@@ -1,0 +1,4 @@
+# ws llega solo por socket.io-client > engine.io-client; se fuerza la versión parchada de
+# GHSA-37g9-w4hg-h9qr (DoS por pongs). Quitar cuando engine.io-client la traiga por sí solo.
+overrides:
+  'engine.io-client>ws': ^8.23.0

@@ -345,7 +345,7 @@ function CamposFicha({
       )}
       <div className={styles.dosColumnas}>
         <label className={styles.campo}>
-          <span className={styles.label}>Código interno IMOPAC*</span>
+          <span className={styles.label}>Código interno *</span>
           <input className={`${styles.input} ${styles.mayusculas}`} value={ficha.nombre} onChange={set('nombre')} maxLength={100} required placeholder="Ej. CF-07" />
         </label>
         <label className={styles.campo}>
@@ -445,7 +445,7 @@ function CamposFicha({
       </label>
       {ficha.esContratista && (
         <label className={styles.campo}>
-          <span className={styles.label}>Código en EP</span>
+          <span className={styles.label}>Código interno IMOPAC</span>
           <input
             className={`${styles.input} ${styles.mayusculas}`}
             value={ficha.codigoEp}
