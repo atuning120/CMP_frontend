@@ -205,15 +205,27 @@ describe('actualizarGps', () => {
 describe('reconciliarGps', () => {
   const real = { idMaquina: 1, fechaHora: '2026-10-21T13:00:00Z', latitud: -28.3, longitud: -70.8, gpsReal: true }
 
-  it('deja de conservar la posición de una máquina que ya no tiene su GPS', () => {
+  it('una máquina que ya no tiene su GPS deja de verse, y aparece la que lo recibió', () => {
     const gps = new Map([[1, real]])
-    expect(reconciliarGps(gps, []).get(1).gpsReal).toBe(false)
-    expect(reconciliarGps(gps, [{ ...real, gpsReal: false }]).get(1).gpsReal).toBe(false)
+    const siguiente = reconciliarGps(gps, [{ ...real, idMaquina: 2 }])
+    expect(siguiente.has(1)).toBe(false)
+    expect(siguiente.get(2)).toMatchObject({ idMaquina: 2, gpsReal: true })
   })
 
-  it('mantiene lo más nuevo que llegó por WebSocket, y el mismo Map si nada cambió', () => {
+  it('manda la respuesta aunque lo guardado sea más nuevo', () => {
     const gps = new Map([[1, real]])
-    expect(reconciliarGps(gps, [real])).toBe(gps)
-    expect(reconciliarGps(gps, [{ ...real, fechaHora: '2026-10-21T12:00:00Z' }]).get(1)).toBe(real)
+    const delTelefono = { ...real, fechaHora: '2026-10-21T12:00:00Z', gpsReal: false }
+    expect(reconciliarGps(gps, [delTelefono]).get(1)).toBe(delTelefono)
+  })
+
+  it('conserva lo más nuevo que llegó por WebSocket durante la consulta', () => {
+    const gps = new Map([[1, real]])
+    expect(reconciliarGps(gps, [], new Set([1])).get(1)).toBe(real)
+    expect(reconciliarGps(gps, [{ ...real, fechaHora: '2026-10-21T12:00:00Z' }], new Set([1])).get(1)).toBe(real)
+  })
+
+  it('devuelve el mismo Map si nada cambió', () => {
+    const gps = new Map([[1, real]])
+    expect(reconciliarGps(gps, [{ ...real }])).toBe(gps)
   })
 })

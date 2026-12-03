@@ -80,15 +80,22 @@ function Mapa() {
   const alertasQuery = useMaquinasConAlerta({ refetchInterval: REFRESCO_FLOTA_MS })
   // Última posición GPS de cada máquina (idMaquina -> posición): las de /tracking/ultimas al abrir (y al recuperar la
   // conexión) se suman a las que llegan por WebSocket. Si el tracking falla el mapa sigue con la zona de cada turno
+  // Cuándo llegó por WebSocket la última posición de cada máquina (idMaquina -> Date.now()): lo que llega mientras se
+  // piden las últimas posiciones no viene en la respuesta y no se debe perder
+  const llegadasRef = useRef(new Map())
   const gpsQuery = useQuery({
     queryKey: CLAVES.gps,
     queryFn: async () => {
+      const inicio = Date.now()
       const posiciones = await obtenerUltimasPosiciones()
-      return reconciliarGps(queryClient.getQueryData(CLAVES.gps) ?? SIN_GPS, posiciones)
+      const recibidasDurante = new Set(
+        [...llegadasRef.current].filter(([, llegada]) => llegada >= inicio).map(([idMaquina]) => idMaquina),
+      )
+      return reconciliarGps(queryClient.getQueryData(CLAVES.gps) ?? SIN_GPS, posiciones, recibidasDurante)
     },
     // Sin el WebSocket (fuera del mapa) se pierden posiciones: al volver siempre se piden las últimas
     staleTime: 0,
-    // Un GPS que cambió de máquina no avisa por el WebSocket
+    // Un GPS que cambió de máquina avisa por el WebSocket; esto cubre un aviso perdido
     refetchInterval: REFRESCO_GPS_MS,
     refetchOnWindowFocus: false,
   })
@@ -141,6 +148,8 @@ function Mapa() {
     let vigente = true
     const agregar = (posiciones) => {
       if (!vigente) return
+      const llegada = Date.now()
+      posiciones.forEach((p) => llegadasRef.current.set(p.idMaquina, llegada))
       queryClient.setQueryData(CLAVES.gps, (actual) => actualizarGps(actual ?? SIN_GPS, posiciones))
       // El trayecto abierto ("hasta ahora") crece con la máquina
       queryClient.setQueriesData({ queryKey: CLAVES.recorrido }, (recorrido) => agregarAlRecorrido(recorrido, posiciones))
@@ -148,6 +157,8 @@ function Mapa() {
     }
     const desuscribir = suscribirPosiciones({
       alRecibir: agregar,
+      // El marcador del GPS pasa a su máquina nueva sin esperar a que el equipo vuelva a reportar
+      alReasignar: () => vigente && queryClient.invalidateQueries({ queryKey: CLAVES.gps }),
       alReconectar: () => {
         queryClient.invalidateQueries({ queryKey: CLAVES.gps })
         // Lo que llegó durante el corte no pasó por el WebSocket

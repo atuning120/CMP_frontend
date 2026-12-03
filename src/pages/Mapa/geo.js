@@ -191,17 +191,18 @@ export function actualizarGps(gps, posiciones) {
   return siguiente
 }
 
+const mismaPosicion = (a, b) =>
+  a.fechaHora === b.fechaHora && a.gpsReal === b.gpsReal && a.latitud === b.latitud && a.longitud === b.longitud
+
 /**
- * Lista completa de últimas posiciones del Backend sobre lo que ya se tenía (pudo llegar algo más nuevo por WebSocket).
- * A una máquina que ya no tiene su GPS real se le deja de conservar la posición.
+ * Lista completa de últimas posiciones del Backend: manda sobre lo que ya se tenía (un GPS real que pasó a otra
+ * máquina deja de verse en la anterior y aparece en la nueva). Solo se conserva lo más nuevo que llegó por WebSocket
+ * mientras se hacía la consulta (`recibidasDurante`: ids de máquina). Devuelve el mismo Map si nada cambió.
  */
-export function reconciliarGps(gps, posiciones) {
-  const conGpsReal = new Set(posiciones.filter((p) => p.gpsReal).map((p) => p.idMaquina))
-  let siguiente = actualizarGps(gps, posiciones)
-  for (const [idMaquina, p] of siguiente) {
-    if (!p.gpsReal || conGpsReal.has(idMaquina)) continue
-    if (siguiente === gps) siguiente = new Map(gps)
-    siguiente.set(idMaquina, { ...p, gpsReal: false })
-  }
-  return siguiente
+export function reconciliarGps(gps, posiciones, recibidasDurante = new Set()) {
+  const llegadas = [...recibidasDurante].map((idMaquina) => gps.get(idMaquina)).filter(Boolean)
+  const siguiente = actualizarGps(new Map(posiciones.map((p) => [p.idMaquina, p])), llegadas)
+  const igual =
+    siguiente.size === gps.size && [...siguiente].every(([idMaquina, p]) => gps.has(idMaquina) && mismaPosicion(gps.get(idMaquina), p))
+  return igual ? gps : siguiente
 }
