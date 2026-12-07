@@ -1,24 +1,28 @@
 import { apiJson } from './api.js'
 import { suscribirSocket } from './socket.js'
 
-// Alertas de turno del jefe de turno (GET /alertas), las mismas de la pestaña Alertas de la app móvil:
+// Alertas del jefe de turno (GET /alertas), las de turno son las mismas de la pestaña Alertas de la app móvil:
 // - TURNO_EXTENDIDO: el turno llegó a las 10 h
 // - JORNADA_EXTENDIDA: el operador sumó 10 h en una jornada de varios turnos
 // - CIERRE_AUTOMATICO: el sistema cerró el turno a las 13 h (posible olvido de cierre)
 // - MANTENCION: el operador marcó un estado de mantención o falla (en rojo en el mapa); trae `detencion`
 //   ({ estado, inicio, fin }, fin null = sigue detenida)
+// - BATERIA_BAJA (solo el panel web, con incluirGps): el GPS de una máquina reportó 20 % o menos. Sin turno ni operador
+//   (turno y operador null); trae `gps` ({ id, imei, bateria, bateriaActual, fin }, fin null = sigue baja). Termina
+//   cuando el GPS vuelve a reportar 30 % o más, o deja la máquina
 // Los roles que pueden verlas están en flotaService (puedeVerAlertas)
 
 /**
  * Una página de alertas: { alertas, hayMas, activas }. `activas` es lo que requiere acción ahora, sin importar el
- * rango: operadores con más de 10 h trabajadas y máquinas detenidas en mantención o falla. Cada alerta trae `atenciones` ({ usuario, fecha, comentario }, de la primera a la
+ * rango: operadores con más de 10 h trabajadas, máquinas detenidas en mantención o falla y GPS con batería baja. Cada alerta trae `atenciones` ({ usuario, fecha, comentario }, de la primera a la
  * última): vacío es pendiente; la primera es quien la atendió y las siguientes, notas posteriores.
- * tipo: 'TODO' | 'EXTENDIDOS' | 'CIERRES_AUTOMATICOS' | 'MANTENCIONES'. estado: 'TODAS' | 'PENDIENTES' | 'ATENDIDAS'.
+ * tipo: 'TODO' | 'EXTENDIDOS' | 'CIERRES_AUTOMATICOS' | 'MANTENCIONES' | 'BATERIAS'. estado: 'TODAS' | 'PENDIENTES' | 'ATENDIDAS'.
  * rango: { desde, hasta } en ISO; hasta es exclusiva y null es "hasta ahora". ultimo: la última alerta recibida
  * (cursor fecha + id).
  */
 export function listarAlertas(tipo, rango, ultimo, estado = 'TODAS') {
-  const params = new URLSearchParams({ tipo, estado, desde: rango.desde })
+  // incluirGps: la app móvil no lo manda (no sabe mostrar una alerta sin turno)
+  const params = new URLSearchParams({ tipo, estado, desde: rango.desde, incluirGps: 'true' })
   if (rango.hasta) params.set('hasta', rango.hasta)
   if (ultimo) {
     params.set('antes', ultimo.fecha)
@@ -28,7 +32,7 @@ export function listarAlertas(tipo, rango, ultimo, estado = 'TODAS') {
 }
 
 // Solo el contador de activas (para la pestaña del header): la página más chica posible
-export const obtenerAlertasActivas = async () => (await apiJson('/alertas?limite=1')).activas
+export const obtenerAlertasActivas = async () => (await apiJson('/alertas?limite=1&incluirGps=true')).activas
 
 // Máximo que acepta el Backend
 export const LARGO_MAXIMO_COMENTARIO = 500
@@ -60,6 +64,7 @@ const TIPOS_DEL_FILTRO = {
   EXTENDIDOS: ['TURNO_EXTENDIDO', 'JORNADA_EXTENDIDA'],
   CIERRES_AUTOMATICOS: ['CIERRE_AUTOMATICO'],
   MANTENCIONES: ['MANTENCION'],
+  BATERIAS: ['BATERIA_BAJA'],
 }
 
 // Si la alerta corresponde al filtro de tipo de la página

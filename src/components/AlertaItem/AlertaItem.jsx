@@ -1,4 +1,4 @@
-import { Clock, MapPin, Timer } from 'lucide-react'
+import { Clock, MapPin, Satellite, Timer } from 'lucide-react'
 import { fechaCompleta, formatearFecha } from '../../pages/Historial/fechas.js'
 import AtencionAlerta from '../AtencionAlerta/AtencionAlerta.jsx'
 import RegularizarHorometro from '../RegularizarHorometro/RegularizarHorometro.jsx'
@@ -26,7 +26,8 @@ function AlertaItem({ alerta, nueva, onAtendida }) {
           {/* El tipo lo muestran el icono y el color; el lector de pantalla lo anuncia primero */}
           <span className={styles.visuallyHidden}>Alerta de {tipo.toLowerCase()}: </span>
           {frase.antes}
-          <strong className={styles.actor}>{alerta.operador}</strong>
+          {/* Las de GPS no tienen operador */}
+          {alerta.operador && <strong className={styles.actor}>{alerta.operador}</strong>}
           {frase.despues}
           <strong className={styles.maquina}>{alerta.maquina.nombre}</strong>
         </p>
@@ -44,10 +45,18 @@ function AlertaItem({ alerta, nueva, onAtendida }) {
               <MapPin size={13} /> {ubicacion}
             </span>
           )}
-          <span className={styles.metaItem}>
-            <Clock size={13} />
-            {jornada ? `Jornada desde ${formatearFecha(jornada.inicio)}` : `Inicio ${formatearFecha(alerta.turno.horaInicio)}`}
-          </span>
+          {alerta.turno ? (
+            <span className={styles.metaItem}>
+              <Clock size={13} />
+              {jornada ? `Jornada desde ${formatearFecha(jornada.inicio)}` : `Inicio ${formatearFecha(alerta.turno.horaInicio)}`}
+            </span>
+          ) : (
+            alerta.gps && (
+              <span className={styles.metaItem}>
+                <Satellite size={13} /> GPS {alerta.gps.imei}
+              </span>
+            )
+          )}
         </p>
 
         {faltaHorometroFinal(alerta) && <RegularizarHorometro alerta={alerta} onRegularizado={onAtendida} />}
