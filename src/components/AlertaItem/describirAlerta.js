@@ -1,5 +1,8 @@
-import { AlarmClockOff, AlertTriangle, Layers, Wrench } from 'lucide-react'
+import { AlarmClockOff, AlertTriangle, BatteryLow, Layers, Wrench } from 'lucide-react'
 import { formatearDuracion } from '../../pages/Historial/fechas.js'
+
+// Con esto o menos la alerta de batería baja se muestra en rojo: el GPS está por apagarse
+const BATERIA_CRITICA = 10
 
 const minutosEntre = (desde, hasta) => ((hasta ? new Date(hasta).getTime() : Date.now()) - new Date(desde).getTime()) / 60000
 
@@ -24,6 +27,24 @@ function describirDetencion(alerta) {
   }
 }
 
+// GPS con batería baja (solo panel web): activa mientras no lo carguen o lo saquen de la máquina
+function describirBateria(alerta) {
+  const { gps } = alerta
+  const activa = !gps.fin
+  const actual = gps.bateriaActual ?? gps.bateria
+  const duracion = formatearDuracion(minutosEntre(alerta.fecha, gps.fin))
+  return {
+    tipo: 'Batería baja de GPS',
+    icono: BatteryLow,
+    tono: activa && actual <= BATERIA_CRITICA ? 'peligro' : 'aviso',
+    activa,
+    frase: { antes: 'Batería baja en el GPS de ', despues: '' },
+    etiqueta: activa ? `Activa · ${actual} % · cárgalo antes de que se apague` : `Bajó a ${gps.bateria} % · terminó tras ${duracion}`,
+    ubicacion: '',
+    jornada: null,
+  }
+}
+
 /**
  * Lo que muestran la lista y los avisos de una alerta (igual que AlertaCard de la app móvil): icono, tono, si sigue
  * activa (turno o jornada extendidos que siguen abiertos, o máquina que sigue detenida: los que todavía requieren
@@ -31,6 +52,7 @@ function describirDetencion(alerta) {
  */
 export function describirAlerta(alerta) {
   if (alerta.tipo === 'MANTENCION' && alerta.detencion) return describirDetencion(alerta)
+  if (alerta.tipo === 'BATERIA_BAJA' && alerta.gps) return describirBateria(alerta)
   const { turno } = alerta
   const esCierreAutomatico = alerta.tipo === 'CIERRE_AUTOMATICO'
   const jornada = alerta.tipo === 'JORNADA_EXTENDIDA' ? (alerta.jornada ?? null) : null
@@ -71,5 +93,5 @@ export const faltaHorometroFinal = (alerta) => alerta.tipo === 'CIERRE_AUTOMATIC
 // La frase completa en texto plano (avisos emergentes y lectores de pantalla)
 export function textoAlerta(alerta) {
   const { frase } = describirAlerta(alerta)
-  return `${frase.antes}${alerta.operador}${frase.despues}${alerta.maquina.nombre}`
+  return `${frase.antes}${alerta.operador ?? ''}${frase.despues}${alerta.maquina.nombre}`
 }
