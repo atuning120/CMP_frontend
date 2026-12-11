@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
-import { Activity, AlertCircle, BarChart3, FileSpreadsheet, GitCompareArrows, Upload } from 'lucide-react'
+import { Activity, AlertCircle, BarChart3, FileSpreadsheet, FlaskConical, GitCompareArrows, Upload } from 'lucide-react'
 import CargaEstadoPago from '../../components/CargaEstadoPago/CargaEstadoPago.jsx'
 import DashboardEmbebido from '../../components/DashboardEmbebido/DashboardEmbebido.jsx'
 import Skeleton from '../../components/Skeleton/Skeleton.jsx'
@@ -14,6 +14,8 @@ const VISTAS = [
   { id: 'operacion', etiqueta: 'Operación', icono: Activity },
   { id: 'estado-pago', etiqueta: 'Estado de pago', icono: FileSpreadsheet },
   { id: 'comparacion', etiqueta: 'Comparación', icono: GitCompareArrows },
+  // Temporal: dashboard de pruebas de Metabase ("Dashboard 2"). Se borrará junto con el tipo PRUEBAS del Backend
+  { id: 'pruebas', etiqueta: 'Dashboard 2', icono: FlaskConical },
 ]
 
 // Vistas que dependen del Excel de un mes: comparten el selector de mes y la carga del archivo
@@ -91,7 +93,8 @@ function Dashboards() {
         </div>
       </header>
 
-      {!vistaPorMes && <DashboardEmbebido tipo="operacion" titulo="Dashboard de operación" />}
+      {vista === 'operacion' && <DashboardEmbebido key={vista} tipo="operacion" titulo="Dashboard de operación" />}
+      {vista === 'pruebas' && <DashboardEmbebido key={vista} tipo="pruebas" titulo="Dashboard 2 (pruebas)" />}
 
       {vistaPorMes && (
         <>
