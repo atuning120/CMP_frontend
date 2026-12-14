@@ -3,7 +3,21 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('./api.js', () => ({ apiJson: vi.fn() }))
 
 import { apiJson } from './api.js'
-import { asignarGps, bateriaBaja, cambiosSugeridos, desvincularGps, gpsDeMaquina, haceCuanto, normalizarImei, sinReportar } from './gpsService.js'
+import {
+  asignarGps,
+  bateriaBaja,
+  cambiosSugeridos,
+  comandoDelicado,
+  desvincularGps,
+  enviarComandoGps,
+  gpsDeMaquina,
+  hayComandosAbiertos,
+  haceCuanto,
+  listarComandosGps,
+  normalizarComando,
+  normalizarImei,
+  sinReportar,
+} from './gpsService.js'
 
 const EN_CF33 = { idGps: 1, imei: '864032050668829', maquina: { idMaquina: 33, nombre: 'CF-33' } }
 const LIBRE = { idGps: 2, imei: '352099001761481', maquina: null }
@@ -92,5 +106,38 @@ describe('estado de los GPS', () => {
     const flota = [{ idMaquina: 33, nombre: 'CF-33', respaldo: entra }, { ...entra, respaldo: null }]
     expect(cambiosSugeridos([EN_CF33, LIBRE], flota)).toEqual([{ gps: EN_CF33, sale: flota[0], entra }])
     expect(cambiosSugeridos([EN_CF33, { ...LIBRE, maquina: entra }], flota)).toEqual([])
+  })
+})
+
+describe('comandos a los GPS', () => {
+  it('lista los de un GPS o de todos', async () => {
+    apiJson.mockResolvedValue([])
+    await listarComandosGps(7)
+    expect(apiJson).toHaveBeenLastCalledWith('/gps/comandos?idGps=7')
+    await listarComandosGps()
+    expect(apiJson).toHaveBeenLastCalledWith('/gps/comandos')
+  })
+
+  it('envía el texto tal cual (el Backend lo normaliza y valida)', async () => {
+    apiJson.mockResolvedValue({})
+    await enviarComandoGps(7, 'status#')
+    expect(ultimoEnvio()).toEqual({ ruta: '/gps/7/comandos', method: 'POST', body: { comando: 'status#' } })
+  })
+
+  it('sabe si queda alguno que todavía puede cambiar', () => {
+    expect(hayComandosAbiertos([{ estado: 'RESPONDIDO' }, { estado: 'EN_COLA' }])).toBe(true)
+    expect(hayComandosAbiertos([{ estado: 'RESPONDIDO' }, { estado: 'EXPIRADO' }])).toBe(false)
+    expect(hayComandosAbiertos(undefined)).toBe(false)
+  })
+
+  it('pide confirmar los que reinician o cambian cómo reporta el equipo', () => {
+    expect(comandoDelicado('reset#')).toBe(true)
+    expect(comandoDelicado('MODE,2,60,0,1,0,0,1#')).toBe(true)
+    expect(comandoDelicado('MODE#')).toBe(false)
+    expect(comandoDelicado('STATUS#')).toBe(false)
+  })
+
+  it('normaliza como el Backend', () => {
+    expect(normalizarComando(' mode, 2,60 #')).toBe('MODE,2,60#')
   })
 })

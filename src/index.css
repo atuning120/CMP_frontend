@@ -25,6 +25,8 @@
   --warning: #f9ab00;
   --warning-text: #a35a00;
   --on-warning: #1a1a1a;
+  --warning-bg: rgba(249, 171, 0, 0.12);
+  --warning-border: rgba(249, 171, 0, 0.45);
   /* Máquina "Sin operador" (distinto del ámbar de "bajo observación") */
   --orange: #e8710a;
   --orange-text: #b06000;
