@@ -90,3 +90,56 @@ export const cambiosSugeridos = (dispositivos, flota) =>
     const entra = sale?.respaldo
     return entra && !gpsDeMaquina(dispositivos, entra.idMaquina) ? [{ gps, sale, entra }] : []
   })
+
+// ── Comandos a los GPS (solo ADMIN): el mismo texto que por SMS, por la conexión del equipo ─────────────────────
+
+// Últimos 100, el más reciente primero; sin idGps, de todos los GPS:
+// [{ idComando, gps: { idGps, imei, maquina }, texto, estado, respuesta, usuario, creado, enviado, respondido }]
+export const listarComandosGps = (idGps) => apiJson(idGps ? `/gps/comandos?idGps=${idGps}` : '/gps/comandos')
+
+export const enviarComandoGps = (idGps, comando) => enviar('POST', `/gps/${idGps}/comandos`, { comando })
+
+/*
+ * Estados que devuelve el Backend. "abierto": todavía puede cambiar (la lista se refresca seguido mientras haya uno).
+ * Un comando ENVIADO pasa a SIN_RESPUESTA a los 5 min, pero si el equipo contesta después igual queda RESPONDIDO.
+ */
+export const ESTADOS_COMANDO = {
+  PENDIENTE: { etiqueta: 'Enviando al adaptador', tono: 'espera', abierto: true },
+  EN_COLA: { etiqueta: 'Esperando al GPS', tono: 'espera', abierto: true },
+  ENVIADO: { etiqueta: 'Enviado, esperando respuesta', tono: 'espera', abierto: true },
+  RESPONDIDO: { etiqueta: 'Respondido', tono: 'ok', abierto: false },
+  SIN_RESPUESTA: { etiqueta: 'Sin respuesta', tono: 'alerta', abierto: true },
+  EXPIRADO: { etiqueta: 'Expirado (el GPS no se conectó en 24 h)', tono: 'error', abierto: false },
+  RECHAZADO: { etiqueta: 'Rechazado por el adaptador', tono: 'error', abierto: false },
+}
+
+export const estadoComando = (estado) => ESTADOS_COMANDO[estado] ?? { etiqueta: estado, tono: 'espera', abierto: false }
+
+export const hayComandosAbiertos = (comandos) => (comandos ?? []).some((c) => estadoComando(c.estado).abierto)
+
+// Atajos de consulta (no cambian nada en el equipo). Los de configuración se escriben a mano
+export const CONSULTAS_RAPIDAS = [
+  { texto: 'STATUS#', descripcion: 'Batería, señal, GPS' },
+  { texto: 'PARAM#', descripcion: 'Configuración' },
+  { texto: 'MODE#', descripcion: 'Modo de trabajo' },
+  { texto: 'WHERE#', descripcion: 'Última posición' },
+  { texto: 'VERSION#', descripcion: 'Firmware' },
+]
+
+// Limpia lo escrito como lo hace el Backend (mayúsculas, sin espacios): así se ve lo que se va a mandar
+export const normalizarComando = (texto) => texto.replace(/\s+/g, '').toUpperCase()
+
+// Comandos que conviene confirmar: reinician el equipo o cambian cómo reporta
+export const comandoDelicado = (texto) => /^(RESET#|MODE,|GPSDUP,|LEVEL,)/.test(normalizarComando(texto))
+
+// "14 dic, 14:32:05": los comandos se siguen al segundo
+export const formatearMomento = (iso) =>
+  new Date(iso).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit' })
+
+// "0,4 s" / "3 min": cuánto tardó el GPS en contestar desde que salió el comando
+export function demoraRespuesta(enviado, respondido) {
+  if (!enviado || !respondido) return null
+  const ms = Math.max(Date.parse(respondido) - Date.parse(enviado), 0)
+  if (ms < 60_000) return `${(ms / 1000).toLocaleString('es-CL', { maximumFractionDigits: 1 })} s`
+  return `${Math.round(ms / 60_000)} min`
+}

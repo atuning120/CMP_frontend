@@ -13,7 +13,7 @@ import { listarUsuarios } from '../services/usuariosService.js'
 import { obtenerEvidencia } from '../services/evidenciasService.js'
 import { listarCargasEp, obtenerDashboard } from '../services/dashboardsService.js'
 import { obtenerRecorridoTurno } from '../services/trackingService.js'
-import { listarGps, obtenerHistorialGps } from '../services/gpsService.js'
+import { hayComandosAbiertos, listarComandosGps, listarGps, obtenerHistorialGps } from '../services/gpsService.js'
 import { listarVersionesAdmin, listarVersionesPublicas } from '../services/appMovilService.js'
 import { mensajeDeError } from '../services/errores.js'
 
@@ -28,6 +28,8 @@ export const CLAVES = {
   gps: ['gps'],
   // Equipos GPS y la máquina de cada uno; dentro, el historial de uno: ['dispositivos-gps', 'historial', idGps]
   dispositivosGps: ['dispositivos-gps'],
+  // Comandos a los GPS (Administración): ['comandos-gps', idGps | 'todos']
+  comandosGps: ['comandos-gps'],
   // Trayecto de una máquina: ['recorrido', 'turno' | 'hoy', idTurno | idMaquina, desde]; el de un turno cerrado
   // (historial): ['recorrido', 'cerrado', idTurno]
   recorrido: ['recorrido'],
@@ -75,6 +77,16 @@ export const useGeocercas = () =>
 const REFRESCO_GPS_MS = 60_000
 export const useDispositivosGps = () =>
   useQuery({ queryKey: CLAVES.dispositivosGps, queryFn: listarGps, refetchInterval: REFRESCO_GPS_MS })
+
+// Mientras algún comando espera al GPS se refresca cada 3 s, para ver la respuesta apenas llega; si no, cada 30 s
+const REFRESCO_COMANDOS_ABIERTOS_MS = 3_000
+const REFRESCO_COMANDOS_MS = 30_000
+export const useComandosGps = (idGps) =>
+  useQuery({
+    queryKey: [...CLAVES.comandosGps, idGps ?? 'todos'],
+    queryFn: () => listarComandosGps(idGps),
+    refetchInterval: (query) => (hayComandosAbiertos(query.state.data) ? REFRESCO_COMANDOS_ABIERTOS_MS : REFRESCO_COMANDOS_MS),
+  })
 
 export const useHistorialGps = (idGps) =>
   useQuery({ queryKey: [...CLAVES.dispositivosGps, 'historial', idGps], queryFn: () => obtenerHistorialGps(idGps) })

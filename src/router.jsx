@@ -4,6 +4,7 @@ import MainLayout from './components/MainLayout/MainLayout.jsx'
 import RequireAuth from './components/RequireAuth/RequireAuth.jsx'
 import Admin from './pages/Admin/Admin.jsx'
 import AdminVersionesApp from './pages/AdminVersionesApp/AdminVersionesApp.jsx'
+import AdminComandosGps from './pages/AdminComandosGps/AdminComandosGps.jsx'
 import Dashboards from './pages/Dashboards/Dashboards.jsx'
 import Alertas from './pages/Alertas/Alertas.jsx'
 import ErrorPage from './pages/ErrorPage/ErrorPage.jsx'
@@ -63,6 +64,7 @@ export const router = createBrowserRouter([
                   { path: 'dashboards', element: <Dashboards /> },
                   { path: 'admin', element: <Admin /> },
                   { path: 'admin/app-movil', element: <AdminVersionesApp /> },
+                  { path: 'admin/gps', element: <AdminComandosGps /> },
                 ],
               },
               { path: '*', element: <NotFound /> },
