@@ -226,10 +226,6 @@ function Login() {
         </div>
 
         <footer className={styles.panelFooter}>
-          <span className={styles.panelFooterRow}>
-            <ShieldCheck size={14} className={styles.panelFooterIcon} />
-            Gestión de Riesgo en los Procesos (GRP)
-          </span>
           <span>Mina Los Colorados · CMP</span>
         </footer>
       </main>
