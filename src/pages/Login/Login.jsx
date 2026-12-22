@@ -6,7 +6,6 @@ import {
   Eye,
   EyeOff,
   Lock,
-  ShieldCheck,
   Smartphone,
   User,
 } from 'lucide-react'
