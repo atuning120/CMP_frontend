@@ -241,7 +241,7 @@ function AppMovil() {
         )}
       </main>
 
-      <footer className={styles.pie}>Gestión de Riesgo en los Procesos (GRP) · Mina Los Colorados · CMP</footer>
+      <footer className={styles.pie}>Mina Los Colorados · CMP</footer>
     </div>
   )
 }
