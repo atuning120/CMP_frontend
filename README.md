@@ -44,15 +44,20 @@ las geocercas y los usuarios sin depender del celular.
 |---|---|---|
 | **Mapa en vivo** | `/mapa` | Posición de cada máquina en tiempo real (Socket.IO) sobre imagen satelital, con su estado operacional, el área en que se encuentra y el detalle de su turno. Incluye la administración de geocercas: dibujar, editar y eliminar polígonos. |
 | **Flota** | `/flota` | Las mismas acciones que el jefe de turno tiene en la app móvil (asignar, liberar, cambiar estado, etc.). Cada acción pide un motivo y queda registrada en la bitácora. |
+| **GPS de la flota** | `/flota/gps` | Registro de los GPS Jimi LL301 por IMEI, vínculo con su máquina, cambio de máquina y desactivación. Muestra la última posición y la batería de cada equipo. |
 | **Historial** | `/historial` | Bitácora de inicios y cierres de turno, cambios de área y acciones sobre la flota, agrupada por día y con scroll infinito. Incluye la galería de evidencias fotográficas. |
-| **Alertas** | `/alertas` | Turnos excedidos, cierres automáticos y máquinas detenidas. Las alertas nuevas llegan en tiempo real y cada una se puede atender y comentar. |
+| **Alertas** | `/alertas` | Turnos excedidos, cierres automáticos, mantenciones y GPS con batería baja (esta última solo en la web). Las alertas nuevas llegan en tiempo real y cada una se puede atender y comentar. |
 | **Dashboards** | `/dashboards` | Indicadores de operación, estado de pago mensual (carga de Excel con previsualización) y comparación entre ambos, embebidos desde Metabase. |
-| **Administración** | `/admin` | Alta y edición de usuarios web y operadores, roles, activación y restablecimiento de contraseña. |
+| **Usuarios** | `/admin` | Alta y edición de usuarios web y operadores, roles, activación y restablecimiento de contraseña. |
+| **App móvil** | `/admin/app-movil` | Publicación de versiones del APK de GeoPlanta Móvil: se sube directo a Azure Blob Storage y se puede retirar. |
+| **Comandos GPS** | `/admin/gps` | Envío de comandos a los GPS por la conexión de datos, sin SMS, con su respuesta e historial. |
+| **Descarga de la app** | `/app-movil` | Página pública, sin sesión, para descargar la última versión del APK. |
 
 Además:
 
-- **Inicio de sesión** con usuario y contraseña o con cuenta Microsoft (Entra ID). Las cuentas nuevas entran con el
-  rol de solo lectura hasta que un administrador les asigna otro.
+- **Inicio de sesión** con usuario y contraseña. Las cuentas las crea un administrador. El inicio de sesión con
+  Microsoft (Entra ID) está implementado, pero el botón está deshabilitado.
+- **Recorrido guiado** por rol, que se ofrece en el primer ingreso y se puede repetir desde el botón de ayuda.
 - **Modo claro y oscuro**, que sigue la preferencia del sistema o la elección del usuario.
 - **Sesión con renovación automática** del token y reconexión de los WebSockets tras un corte.
 - **Recuperación tras un deploy**: si una pestaña abierta pide un chunk que ya no existe, se recarga sola una vez.
@@ -64,7 +69,7 @@ Además:
 |---|---|
 | `VISOR` | Mapa en vivo (solo lectura). |
 | `JEFE_TURNO` | Todo lo anterior, más flota y sus GPS, geocercas, historial y alertas. |
-| `ADMIN` | Todo lo anterior, más dashboards (el estado de pago trae montos sensibles del contratista), administración de usuarios y versiones de la app móvil. |
+| `ADMIN` | Todo lo anterior, más dashboards (el estado de pago trae montos sensibles del contratista), administración de usuarios, versiones de la app móvil y comandos GPS. |
 
 Las rutas se protegen en el cliente con `RequireAuth`, pero la autorización real la valida siempre el Backend.
 
@@ -77,7 +82,7 @@ Las rutas se protegen en el cliente con `RequireAuth`, pero la autorización rea
 | Datos | TanStack Query (caché, reintentos e invalidación), `fetch` con renovación de token |
 | Tiempo real | `socket.io-client` |
 | Mapas | MapLibre GL, Terra Draw (edición de polígonos), Turf (cálculos geoespaciales) |
-| Autenticación | MSAL (`@azure/msal-browser`) para Microsoft Entra ID |
+| Autenticación | Sesión con cookie httpOnly y token en memoria; MSAL (`@azure/msal-browser`) para Microsoft Entra ID (deshabilitado) |
 | Interacción | `dnd-kit` (drag & drop en el panel de geocercas) |
 | Calidad | ESLint, Vitest |
 | Build y servidor | Vite 8, nginx (imagen Docker) |
@@ -105,7 +110,7 @@ La app queda disponible en `http://localhost:5173`.
 | Variable | Requerida | Descripción |
 |---|---|---|
 | `VITE_API_URL` | Sí | URL base del Backend (REST y Socket.IO). |
-| `VITE_AZURE_CLIENT_ID` | No | Client ID de la app registrada en Entra ID. Sin ella, el botón de Microsoft no aparece y solo se usa usuario y contraseña. |
+| `VITE_AZURE_CLIENT_ID` | No | Client ID de la app registrada en Entra ID, para el inicio de sesión con Microsoft (hoy deshabilitado). |
 
 > Las variables `VITE_*` quedan incrustadas en el bundle y son públicas: nunca pongas secretos en ellas.
 
